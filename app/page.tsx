@@ -6,6 +6,7 @@ import GangalaBookingReminder from "./gangala-booking-reminder";
 import PinkMermaidBooking from "./pink-mermaid-booking";
 import OkinawaDinnerReminder from "./okinawa-dinner-reminder";
 import { useSettlementProgress } from "./settlement-progress";
+import { allocatePartyShares, validatePartyShares, type PartyShares } from "@/lib/billtab-shares";
 import VietnamTodayTools, { SaveVietnamDayButton } from "./vietnam-today-tools";
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
@@ -101,6 +102,7 @@ type MoroccoExpense = {
   convertedAmountCad: number | null;
   paidBy: string;
   paidFor: string;
+  partyShares?: PartyShares | null;
   createdAt: string;
 };
 
@@ -643,6 +645,9 @@ export default function TravelSite() {
   const [moroccoExpenseCurrency, setMoroccoExpenseCurrency] = useState<"CAD" | "MAD" | "JPY" | "TWD" | "VND" | "USD">("MAD");
   const [moroccoExpensePaidBy, setMoroccoExpensePaidBy] = useState("");
   const [moroccoExpensePaidFor, setMoroccoExpensePaidFor] = useState<string[]>(["Everyone"]);
+  const [billTabCustomShares, setBillTabCustomShares] = useState(false);
+  const [billTabShareInputs, setBillTabShareInputs] = useState<Record<string, string>>({});
+  const resetBillTabShares = () => { setBillTabCustomShares(false); setBillTabShareInputs({}); };
   const [moroccoEditingExpenseId, setMoroccoEditingExpenseId] = useState("");
   const [moroccoExpenseAdminPassword, setMoroccoExpenseAdminPassword] = useState("");
   const [moroccoExpenseMessage, setMoroccoExpenseMessage] = useState("");
@@ -2643,7 +2648,18 @@ export default function TravelSite() {
     ? activeBillTabParties
     : moroccoExpensePaidFor.filter((name) => activeBillTabParties.includes(name));
   const moroccoAllPaidForSelected = activeBillTabParties.length > 0 && moroccoSelectedPaidForParties.length === activeBillTabParties.length;
-  const moroccoPaidForPayload = moroccoAllPaidForSelected ? "Everyone" : moroccoSelectedPaidForParties.join(", ");
+  const moroccoPaidForPayload = moroccoAllPaidForSelected && !billTabCustomShares ? "Everyone" : moroccoSelectedPaidForParties.join(", ");
+  const billTabDraftShares = Object.fromEntries(moroccoSelectedPaidForParties.map((party) => [party, Number(billTabShareInputs[party] ?? "1")]));
+  let billTabSharesError = "";
+  if (billTabCustomShares) {
+    try {
+      if (moroccoSelectedPaidForParties.some((party) => (billTabShareInputs[party] ?? "1").trim() === "")) throw new Error("Enter shares for every selected party.");
+      validatePartyShares(billTabDraftShares, moroccoSelectedPaidForParties);
+    } catch (error) { billTabSharesError = error instanceof Error ? error.message : "Invalid shares."; }
+  }
+  const billTabPreviewAmount = Number(moroccoExpenseAmount);
+  const billTabSharePreview = !billTabSharesError && Number.isFinite(billTabPreviewAmount) && billTabPreviewAmount > 0
+    ? allocatePartyShares(billTabPreviewAmount, moroccoSelectedPaidForParties, billTabCustomShares ? billTabDraftShares : null) : {};
 
   const toggleMoroccoPaidForEveryone = (checked: boolean) => {
     setMoroccoExpensePaidFor(checked ? ["Everyone"] : []);
@@ -2660,6 +2676,7 @@ export default function TravelSite() {
 
   const openMoroccoCostTracker = async (trip: "morocco" | "taiwan" | "xiaoliuqiuTaiwan" | "okinawaJapan" | "vietnam" | "alaskaCruise" = "morocco") => {
     const config = getBillTabConfig(trip);
+    resetBillTabShares();
     setActiveBillTabTrip(trip);
     setBillTabPartyFilter("");
     setShowMoroccoCostTracker(true);
@@ -2680,16 +2697,18 @@ export default function TravelSite() {
   const addMoroccoExpense = async () => {
     const amount = Number(moroccoExpenseAmount);
     if (!moroccoExpenseDescription.trim() || !Number.isFinite(amount) || amount <= 0 || !moroccoExpensePaidBy || !moroccoPaidForPayload) return;
+    if (billTabSharesError) { setMoroccoExpenseMessage(billTabSharesError); return; }
     setMoroccoExpenseMessage("Saving expense...");
     try {
       const response = await fetch("/api/trip-expenses", {
         method: moroccoEditingExpenseId ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ trip: activeBillTabTrip, id: moroccoEditingExpenseId, description: moroccoExpenseDescription.trim(), amount, currency: moroccoExpenseCurrency, paidBy: moroccoExpensePaidBy, paidFor: moroccoPaidForPayload, password: moroccoExpenseAdminPassword }),
+        body: JSON.stringify({ trip: activeBillTabTrip, id: moroccoEditingExpenseId, description: moroccoExpenseDescription.trim(), amount, currency: moroccoExpenseCurrency, paidBy: moroccoExpensePaidBy, paidFor: moroccoPaidForPayload, partyShares: billTabCustomShares ? billTabDraftShares : null, password: moroccoExpenseAdminPassword }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Unable to save expense.");
       setMoroccoExpenses(Array.isArray(data.expenses) ? data.expenses : []);
+      resetBillTabShares();
       setMoroccoExpenseDescription("");
       setMoroccoExpenseAmount("");
       setMoroccoExpensePaidFor(["Everyone"]);
@@ -2705,6 +2724,8 @@ export default function TravelSite() {
   const editMoroccoExpense = (expense: MoroccoExpense) => {
     const password = window.prompt("Enter the administrator password to edit this expense:");
     if (password === null) return;
+    setBillTabCustomShares(Boolean(expense.partyShares));
+    setBillTabShareInputs(Object.fromEntries(Object.entries(expense.partyShares ?? {}).map(([party, shares]) => [party, String(shares)])));
     setMoroccoExpenseAdminPassword(password);
     setMoroccoEditingExpenseId(expense.id);
     setMoroccoExpenseDescription(expense.description);
@@ -2724,6 +2745,7 @@ export default function TravelSite() {
   };
 
   const cancelMoroccoExpenseEdit = () => {
+    resetBillTabShares();
     setMoroccoEditingExpenseId("");
     setMoroccoExpenseAdminPassword("");
     setMoroccoExpenseDescription("");
@@ -2768,8 +2790,9 @@ export default function TravelSite() {
     const payer = billTabBalanceByName.get(expense.paidBy);
     if (!paidForParties.length || !payer) return;
     payer.balance += amountCad;
-    const share = amountCad / paidForParties.length;
+    const allocations = allocatePartyShares(amountCad, paidForParties, expense.partyShares);
     paidForParties.forEach((partyName) => {
+      const share = allocations[partyName] ?? 0;
       const party = billTabBalanceByName.get(partyName);
       if (party) party.balance -= share;
       if (partyName === expense.paidBy) return;
@@ -2803,7 +2826,8 @@ export default function TravelSite() {
       const isForward = expense.paidBy === to && participants.includes(from);
       const isReverse = expense.paidBy === from && participants.includes(to);
       if (!amountCad || !participants.length || (!isForward && !isReverse)) return [];
-      return [{ expense, shareCad: amountCad / participants.length, isForward, count: participants.length }];
+      const shareCad = allocatePartyShares(amountCad, participants, expense.partyShares)[isForward ? from : to] ?? 0;
+      return shareCad > 0 ? [{ expense, shareCad, isForward, count: participants.length }] : [];
     });
   const getSettlementProgressKey = (from: string, to: string) =>
     JSON.stringify([activeBillTabTrip, from, to, getSettlementItems(from, to)
@@ -2833,6 +2857,22 @@ export default function TravelSite() {
             <span>{name}</span>
           </label>
         ))}
+      </div>
+      <div className="mt-2 space-y-3 rounded-xl border border-white/15 bg-black/20 p-3">
+        <label className="flex items-center gap-2 text-sm text-white/80">
+          <input type="checkbox" checked={billTabCustomShares} onChange={(event) => setBillTabCustomShares(event.target.checked)} className="h-4 w-4" />
+          Customize shares
+        </label>
+        <p className="text-sm text-white/55">{billTabCustomShares ? "Use relative shares: 2 shares pays twice as much as 1; 0.5 pays half. Use 0 for no portion." : "Split equally among the selected parties."}</p>
+        {billTabCustomShares && moroccoSelectedPaidForParties.map((party) => (
+          <div key={party} className="grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-3 border-t border-white/10 pt-3">
+            <label htmlFor={"billtab-shares-" + activeBillTabParties.indexOf(party)} className="text-sm text-white/80">{party}
+              {billTabSharePreview[party] !== undefined && <span className="mt-1 block text-sm text-white/55">{billTabSharePreview[party].toFixed(2)} {moroccoExpenseCurrency}</span>}
+            </label>
+            <input id={"billtab-shares-" + activeBillTabParties.indexOf(party)} aria-label={"Shares for " + party} type="number" min="0" max="1000000" step="any" inputMode="decimal" value={billTabShareInputs[party] ?? "1"} onChange={(event) => setBillTabShareInputs((current) => ({ ...current, [party]: event.target.value }))} className="w-full rounded-lg border border-white/20 bg-black/30 px-2 py-2 text-base text-white" />
+          </div>
+        ))}
+        {billTabSharesError && <p role="alert" className="text-sm text-red-300">{billTabSharesError}</p>}
       </div>
     </fieldset>
   );
@@ -2872,14 +2912,14 @@ export default function TravelSite() {
               </select>
             </label>
             <div className="grid gap-2 sm:self-end">
-              <button type="submit" className="rounded-xl border px-5 py-3 text-sm uppercase tracking-[0.16em]" style={{ borderColor: `${activeBillTabConfig.accent}59`, backgroundColor: `${activeBillTabConfig.accent}18`, color: activeBillTabConfig.accent }}>{moroccoEditingExpenseId ? "Save Changes" : "Add Expense"}</button>
+              <button type="submit" disabled={Boolean(billTabSharesError)} className="disabled:opacity-40 rounded-xl border px-5 py-3 text-sm uppercase tracking-[0.16em]" style={{ borderColor: `${activeBillTabConfig.accent}59`, backgroundColor: `${activeBillTabConfig.accent}18`, color: activeBillTabConfig.accent }}>{moroccoEditingExpenseId ? "Save Changes" : "Add Expense"}</button>
               {moroccoEditingExpenseId && <button type="button" onClick={cancelMoroccoExpenseEdit} className="text-xs text-white/40 transition hover:text-white/70">Cancel Edit</button>}
             </div>
           </form>
           {renderBillTabPartyFilter()}
           {moroccoExpenseMessage && <p className="mb-4 text-sm text-white/50">{moroccoExpenseMessage}</p>}
           <div className="space-y-3">
-            {filteredBillTabExpenses.map((expense) => <div key={expense.id} className={`flex items-start justify-between gap-4 rounded-xl border bg-white/[0.04] px-4 py-3 ${moroccoEditingExpenseId === expense.id ? "" : "border-white/10"}`} style={moroccoEditingExpenseId === expense.id ? { borderColor: `${activeBillTabConfig.accent}99` } : undefined}><div className="min-w-0"><p className="truncate text-sm text-white/80">{expense.description}</p><p className="mt-1 text-xs text-white/40">{new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "short", day: "numeric" }).format(new Date(expense.createdAt))} · Paid By {expense.paidBy} · Paid For {expense.paidFor || "Everyone"}</p>{expense.exchangeRateToCad !== null && expense.amountCad === null && <p className="mt-1 text-[11px] text-white/30">1 {expense.amountUsd !== null ? "USD" : activeBillTabConfig.localLabel} = {expense.exchangeRateToCad.toFixed(4)} CAD</p>}</div><div className="shrink-0 text-right"><p className="text-sm font-medium" style={{ color: activeBillTabConfig.accent }}>{expense.amountCad !== null ? `$${expense.amountCad.toFixed(2)} CAD` : expense.amountUsd !== null ? `$${expense.amountUsd.toFixed(2)} USD` : `${activeBillTabConfig.localSymbol}${expense.amountLocal?.toFixed(2)} ${activeBillTabConfig.localLabel}`}</p>{expense.convertedAmountCad !== null && expense.amountCad === null && <p className="mt-1 text-xs text-white/40">≈ ${expense.convertedAmountCad.toFixed(2)} CAD</p>}<div className="mt-2 flex justify-end gap-3"><button type="button" onClick={() => editMoroccoExpense(expense)} className="text-[10px] uppercase tracking-[0.12em] transition" style={{ color: activeBillTabConfig.accent }}>Edit</button><button type="button" onClick={() => deleteMoroccoExpense(expense)} className="text-[10px] uppercase tracking-[0.12em] text-red-300/60 transition hover:text-red-300">Delete</button></div></div></div>)}
+            {filteredBillTabExpenses.map((expense) => <div key={expense.id} className={`flex items-start justify-between gap-4 rounded-xl border bg-white/[0.04] px-4 py-3 ${moroccoEditingExpenseId === expense.id ? "" : "border-white/10"}`} style={moroccoEditingExpenseId === expense.id ? { borderColor: `${activeBillTabConfig.accent}99` } : undefined}><div className="min-w-0"><p className="truncate text-sm text-white/80">{expense.description}</p><p className="mt-1 text-xs text-white/40">{new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "short", day: "numeric" }).format(new Date(expense.createdAt))} · Paid By {expense.paidBy} · Paid For {expense.paidFor || "Everyone"}</p>{expense.partyShares && <p className="mt-2 text-sm text-white/65">Shares: {Object.entries(expense.partyShares).map(([party, shares]) => `${party}: ${shares}`).join(" · ")}</p>}{expense.exchangeRateToCad !== null && expense.amountCad === null && <p className="mt-1 text-[11px] text-white/30">1 {expense.amountUsd !== null ? "USD" : activeBillTabConfig.localLabel} = {expense.exchangeRateToCad.toFixed(4)} CAD</p>}</div><div className="shrink-0 text-right"><p className="text-sm font-medium" style={{ color: activeBillTabConfig.accent }}>{expense.amountCad !== null ? `$${expense.amountCad.toFixed(2)} CAD` : expense.amountUsd !== null ? `$${expense.amountUsd.toFixed(2)} USD` : `${activeBillTabConfig.localSymbol}${expense.amountLocal?.toFixed(2)} ${activeBillTabConfig.localLabel}`}</p>{expense.convertedAmountCad !== null && expense.amountCad === null && <p className="mt-1 text-xs text-white/40">≈ ${expense.convertedAmountCad.toFixed(2)} CAD</p>}<div className="mt-2 flex justify-end gap-3"><button type="button" onClick={() => editMoroccoExpense(expense)} className="text-[10px] uppercase tracking-[0.12em] transition" style={{ color: activeBillTabConfig.accent }}>Edit</button><button type="button" onClick={() => deleteMoroccoExpense(expense)} className="text-[10px] uppercase tracking-[0.12em] text-red-300/60 transition hover:text-red-300">Delete</button></div></div></div>)}
             {!filteredBillTabExpenses.length && !moroccoExpenseMessage && <p className="rounded-xl border border-white/10 bg-white/[0.03] px-4 py-8 text-center text-sm text-white/40">No expenses match this party filter.</p>}
           </div>
         </div>
@@ -2926,7 +2966,7 @@ export default function TravelSite() {
                               {getSettlementItems(settlement.from, settlement.to).map(({ expense, shareCad, isForward, count }) => (
                                 <li key={expense.id} className="text-sm">
                                   <p className="break-words text-white/85">{expense.description}</p>
-                                  <p className="mt-1 text-xs text-white/50">Paid by {expense.paidBy} · Shared by {count} {count === 1 ? "party" : "parties"}</p>
+                                  <p className="mt-1 text-xs text-white/50">Paid by {expense.paidBy} · Shared by {count} {count === 1 ? "party" : "parties"}{expense.partyShares ? " · Custom shares" : ""}</p>
                                   <p className={isForward ? "mt-1 text-xs text-white/75" : "mt-1 text-xs text-emerald-200/80"}>
                                     {isForward ? "+" : "−"}${shareCad.toFixed(2)} CAD · {isForward ? "Owed to" : "Offset paid by"} {settlement.to}
                                   </p>
