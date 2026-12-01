@@ -3512,7 +3512,6 @@ export default function TravelSite() {
                   </h1>
                   <div className="space-y-3">
                     <TripButton location="Vietnam" date="Nov 12 - Nov 20 2026" status="Confirmed" onClick={() => openTripPage("vietnam")} />
-                    <TripButton location="XiaoLiuQiu Taiwan" date="Nov 20 - Nov 23 2026" status="Confirmed" onClick={() => openTripPage("xiaoliuqiuTaiwan")} />
                     <TripButton location="Okinawa Japan" date="Nov 25 - Dec 6 2026" status="Confirmed" onClick={() => openTripPage("okinawaJapan")} />
                     <TripButton location="Taiwan" date="Dec 7 - Dec 25 2026" status="Confirmed" onClick={() => openTripPage("taiwan")} />
                     <TripButton location="Alaska Cruise" date="May 22 - 29 2027" status="Confirmed" onClick={() => openTripPage("alaskaCruise")} />
@@ -3567,7 +3566,10 @@ export default function TravelSite() {
                       </>
                     )}
                     {mainPageView === "archive" && (
-                      <TripButton location="Morocco" date="Sept 4 - Sept 16 2026" status="Archived" onClick={() => openTripPage("morocco")} />
+                      <>
+                        <TripButton location="Morocco" date="Sept 4 - Sept 16 2026" status="Archived" onClick={() => openTripPage("morocco")} />
+                        <TripButton location="XiaoLiuQiu Taiwan" date="Nov 20 - Nov 23 2026" status="Archived" onClick={() => openTripPage("xiaoliuqiuTaiwan")} />
+                      </>
                     )}
                   </div>
                 </section>
