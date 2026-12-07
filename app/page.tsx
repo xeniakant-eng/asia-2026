@@ -1193,8 +1193,8 @@ export default function TravelSite() {
     },
     {
       dateKey: "2026-12-09", date: "Wed Dec 9", chapter: "yilan", location: "Taipei → Jiaoxi", title: "台北 → 礁溪",
-      items: ["8:00 AM · Meet at Nangang Bus Station.", "8:20 AM · Kuo-Kuang Bus 1881A to Jiaoxi, about 60 minutes.", "9:30 AM · Leave luggage at 冠翔泉旅.", "10:00 AM · 大塭休閒農場 day activity.", "4:00 PM · Jiaoxi Hot Spring Park or 二龍之心親子公園.", "Dinner · TBD."],
-      stay: "冠翔泉旅", links: [{ label: "冠翔泉旅", href: "https://www.crownshine.com.tw/" }, { label: "大塭休閒農場", href: "https://www.dawen.com.tw/dawen/index.php" }], parties: taiwanNorthEastParties,
+      items: ["8:00 AM · Meet at Nangang Bus Station.", "8:20 AM · Kuo-Kuang Bus 1881A to Jiaoxi, about 60 minutes.", "9:30 AM · Leave luggage at 冠翔泉旅.", "10:00 AM · 大塭休閒農場 day activity.", "4:00 PM · Jiaoxi Hot Spring Park or 二龍之心親子公園.", "Dinner · 甕窯雞礁溪總店 · About 900 m / 13 minutes walking from 礁溪溫泉公園."],
+      stay: "冠翔泉旅", links: [{ label: "甕窯雞礁溪總店 · Google Maps", href: "https://www.google.com/maps/search/?api=1&query=%E7%94%95%E7%AA%AF%E9%9B%9E%E7%A4%81%E6%BA%AA%E7%B8%BD%E5%BA%97" }, { label: "冠翔泉旅", href: "https://www.crownshine.com.tw/" }, { label: "大塭休閒農場", href: "https://www.dawen.com.tw/dawen/index.php" }], parties: taiwanNorthEastParties,
     },
     {
       dateKey: "2026-12-10", date: "Thu Dec 10", chapter: "yilan", location: "Yilan & Luodong", title: "宜蘭 & 羅東（計程車）",
@@ -5843,7 +5843,7 @@ function YilanContent({ card }: { card: (children: React.ReactNode) => React.Rea
       <DayArticle date="Wednesday, December 9, 2026" title="台北 → 礁溪">
         {card(<><ul className="ml-5 list-disc space-y-2 text-white/70"><li>8:00 AM · 南港轉運站集合</li><li>8:20 AM · 搭乘國光客運 1881A，從南港轉運站西站直達礁溪轉運站，車程約 60 分鐘</li><li>9:30 AM · 從礁溪轉運站步行約 5 分鐘至 <a href="https://www.crownshine.com.tw/" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">冠翔泉旅</a> 寄放行李</li><li>10:00 AM · 搭乘計程車約 6 分鐘，開始 <a href="https://www.dawen.com.tw/dawen/index.php" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">大塭休閒農場</a> 一日遊活動</li></ul><img src="/fish.png" alt="大塭休閒農場" className="mt-4 h-56 w-full rounded-2xl object-cover object-center" /></>)}
         {card(<><p>4:00 PM · 活動結束後回飯店整頓，再步行前往 <a href="https://maps.google.com/?q=%E7%A4%81%E6%BA%AA%E6%BA%AB%E6%B3%89%E5%85%AC%E5%9C%92" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">礁溪溫泉公園</a>，或搭乘計程車約 5 分鐘至 <a href="https://maps.google.com/?q=%E4%BA%8C%E9%BE%8D%E4%B9%8B%E5%BF%83%E8%A6%AA%E5%AD%90%E5%85%AC%E5%9C%92" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">二龍之心親子公園</a>。</p><p className="mt-2 text-white/70">Rain option · <a href="https://maps.google.com/?q=樂色山積木王國" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">樂色山積木王國</a></p><img src="/yilannorth.png" alt="Yilan family afternoon options" className="mt-4 h-56 w-full rounded-2xl object-cover object-center" /></>)}
-        {card(<><p>Dinner · TBD</p></>)}
+        {card(<><p>Dinner · <a href="https://www.google.com/maps/search/?api=1&amp;query=%E7%94%95%E7%AA%AF%E9%9B%9E%E7%A4%81%E6%BA%AA%E7%B8%BD%E5%BA%97" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">甕窯雞礁溪總店</a></p><p className="mt-2 text-white/60">From 礁溪溫泉公園 · Approx. 900 m / 13-minute walk</p></>)}
         {card(<><p>Stay · <a href="https://www.crownshine.com.tw/" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">冠翔泉旅</a></p></>)}
       </DayArticle>
 
