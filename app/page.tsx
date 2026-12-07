@@ -1197,9 +1197,9 @@ export default function TravelSite() {
       stay: "冠翔泉旅", links: [{ label: "冠翔泉旅", href: "https://www.crownshine.com.tw/" }, { label: "大塭休閒農場", href: "https://www.dawen.com.tw/dawen/index.php" }], parties: taiwanNorthEastParties,
     },
     {
-      dateKey: "2026-12-10", date: "Thu Dec 10", chapter: "yilan", location: "Yilan & Luodong", title: "宜蘭 & 羅東（包車）",
-      items: ["Breakfast · 冠翔泉旅 hotel buffet.", "11:00 AM-1:00 PM · 宜蘭幾米廣場.", "1:00-2:00 PM · 南方澳觀景台 if weather permits.", "2:00-5:00 PM · 蠟藝蠟筆城堡.", "5:00 PM · Check in at 宜蘭傳統藝術園區."],
-      stay: "煙波花時間 宜蘭傳藝", links: [{ label: "蠟藝蠟筆城堡", href: "https://luckyart.com.tw/art/guide" }, { label: "煙波花時間", href: "https://yilan-arts.lakeshore.com.tw/" }], parties: taiwanNorthEastParties,
+      dateKey: "2026-12-10", date: "Thu Dec 10", chapter: "yilan", location: "Yilan & Luodong", title: "宜蘭 & 羅東（計程車）",
+      items: ["Breakfast · 冠翔泉旅 hotel buffet.", "11:00 AM-12:00 PM · 宜蘭幾米廣場.", "12:00 PM · Lunch at 晴朗餐廳.", "2:00 PM · Drop off luggage at 煙波花時間 宜蘭傳藝.", "Afternoon · 蠟藝蠟筆城堡.", "5:00 PM · Check in at 宜蘭傳統藝術園區."],
+      stay: "煙波花時間 宜蘭傳藝", links: [{ label: "晴朗餐廳 · Google Maps", href: "https://maps.app.goo.gl/FKizHKsXonbHF6na7" }, { label: "蠟藝蠟筆城堡", href: "https://luckyart.com.tw/art/guide" }, { label: "煙波花時間", href: "https://yilan-arts.lakeshore.com.tw/" }], parties: taiwanNorthEastParties,
     },
     {
       dateKey: "2026-12-11", date: "Fri Dec 11", chapter: "yilan", location: "Yilan", title: "宜蘭傳統藝術園區",
@@ -1208,7 +1208,7 @@ export default function TravelSite() {
     },
     {
       dateKey: "2026-12-12", date: "Sat Dec 12", chapter: "yilan", location: "Yilan → Taipei", title: "農場 & 龍潭湖，回台北",
-      items: ["Daytime transportation · Chartered vehicle.", "Morning · 張美阿嬤農場.", "Afternoon · 龍潭湖風景區.", "Evening · Train from Yilan Station to Nangang Station.", "Mei's party continues to Taichung; Dave's party and Xenia's party return to Taipei."],
+      items: ["德哥包車 · Pickup at 9:30 AM.", "Morning · 張美阿嬤農場.", "1:30 PM · Reserved lunch at 蘭城晶英酒店紅樓中餐廳.", "Afternoon · 龍潭湖風景區.", "5:30 PM · 德哥包車 drop-off at 宜蘭火車站.", "Evening · Train from Yilan Station to Nangang Station.", "Mei's party continues to Taichung; Dave's party and Xenia's party return to Taipei."],
       stay: "Taipei", links: [{ label: "張美阿嬤農場", href: "https://zhangmeiama.weebly.com/" }], parties: taiwanNorthEastParties,
     },
     {
@@ -3551,7 +3551,6 @@ export default function TravelSite() {
                   </>
                   </h1>
                   <div className="space-y-3">
-                    <TripButton location="Vietnam" date="Nov 12 - Nov 20 2026" status="Confirmed" onClick={() => openTripPage("vietnam")} />
                     <TripButton location="Okinawa Japan" date="Nov 25 - Dec 6 2026" status="Confirmed" onClick={() => openTripPage("okinawaJapan")} />
                     <TripButton location="Taiwan" date="Dec 7 - Dec 25 2026" status="Confirmed" onClick={() => openTripPage("taiwan")} />
                     <TripButton location="Alaska Cruise" date="May 22 - 29 2027" status="Confirmed" onClick={() => openTripPage("alaskaCruise")} />
@@ -3608,6 +3607,7 @@ export default function TravelSite() {
                     {mainPageView === "archive" && (
                       <>
                         <TripButton location="Morocco" date="Sept 4 - Sept 16 2026" status="Archived" onClick={() => openTripPage("morocco")} />
+                        <TripButton location="Vietnam" date="Nov 12 - Nov 20 2026" status="Archived" onClick={() => openTripPage("vietnam")} />
                         <TripButton location="XiaoLiuQiu Taiwan" date="Nov 20 - Nov 23 2026" status="Archived" onClick={() => openTripPage("xiaoliuqiuTaiwan")} />
                       </>
                     )}
@@ -5847,11 +5847,12 @@ function YilanContent({ card }: { card: (children: React.ReactNode) => React.Rea
         {card(<><p>Stay · <a href="https://www.crownshine.com.tw/" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">冠翔泉旅</a></p></>)}
       </DayArticle>
 
-      <DayArticle date="Thursday, December 10, 2026" title="宜蘭 & 羅東（包車）">
+      <DayArticle date="Thursday, December 10, 2026" title="宜蘭 & 羅東（計程車）">
         {card(<><p>Breakfast · <strong>冠翔泉旅</strong> Hotel Buffet</p><p className="mt-2 text-white/70">7:30 AM–1:30 PM · 退房以後還可以繼續使用酒店設施喔！</p></>)}
-        {card(<><p>11:00 AM–1:00 PM · <a href="https://maps.google.com/?q=宜蘭幾米廣場" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">宜蘭幾米廣場</a></p></>)}
-        {card(<><p>1:00–2:00 PM · 天氣好的話 · 南方澳觀景台</p></>)}
-        {card(<><p>2:00–5:00 PM · <a href="https://luckyart.com.tw/art/guide" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">蠟藝蠟筆城堡</a></p><img src="/crayon.png" alt="Crayon Castle" className="mt-4 h-56 w-full rounded-2xl object-cover object-center" /></>)}
+        {card(<><p>11:00 AM–12:00 PM · <a href="https://maps.google.com/?q=宜蘭幾米廣場" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">宜蘭幾米廣場</a></p></>)}
+        {card(<p>12:00 PM · Lunch · <a href="https://maps.app.goo.gl/FKizHKsXonbHF6na7" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">晴朗餐廳</a></p>)}
+        {card(<p>2:00 PM · Drop off luggage at <a href="https://yilan-arts.lakeshore.com.tw/" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">煙波花時間 宜蘭傳藝</a></p>)}
+        {card(<><p>Afternoon · <a href="https://luckyart.com.tw/art/guide" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">蠟藝蠟筆城堡</a></p><img src="/crayon.png" alt="Crayon Castle" className="mt-4 h-56 w-full rounded-2xl object-cover object-center" /></>)}
         {card(<><p>5:00 PM · <a href="https://maps.google.com/?q=宜蘭傳統藝術園區" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">宜蘭傳統藝術園區</a> · Check in <a href="https://yilan-arts.lakeshore.com.tw/" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">煙波花時間 宜蘭傳藝</a></p><p className="mt-2">Optional · <a href="https://maps.google.com/?q=羅東夜市" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">羅東夜市</a></p></>)}
       </DayArticle>
 
@@ -5864,9 +5865,11 @@ function YilanContent({ card }: { card: (children: React.ReactNode) => React.Rea
       </DayArticle>
 
       <DayArticle date="Saturday, December 12, 2026" title="農場 & 龍潭湖，回台北">
-        {card(<><p>Daytime transportation · 包車</p></>)}
+        {card(<><p>德哥包車 · 9:30 AM pickup</p></>)}
         {card(<><p>Morning · <a href="https://zhangmeiama.weebly.com/" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">張美阿嬤農場</a></p><p>Optional · 蔥寶寶體驗農場</p><img src="/ama.png" alt="Zhang Mei Ama Farm" className="mt-4 h-56 w-full rounded-2xl object-cover object-center" /></>)}
+        {card(<p>1:30 PM · Lunch reserved at 蘭城晶英酒店紅樓中餐廳</p>)}
         {card(<><p>Afternoon · <a href="https://maps.google.com/?q=%E9%BE%8D%E6%BD%AD%E6%B9%96%E9%A2%A8%E6%99%AF%E5%8D%80" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">龍潭湖風景區</a></p><ul className="ml-5 list-disc text-white/65"><li>大碗公溜滑梯</li><li>Herbelle Tea 湖畔茶屋</li><li>環湖步道</li><li>觀眺望平台步道</li><li>龍潭湖畔悠活園區</li><li>Optional · 潭酵天地</li></ul><img src="/long.png" alt="Longtan Lake" className="mt-4 h-56 w-full rounded-2xl object-cover object-center" /></>)}
+        {card(<p>5:30 PM · 德哥包車 drop-off at 宜蘭火車站</p>)}
         {card(<><p>Evening · 從宜蘭站搭乘普悠瑪號、太魯閣號或自強號，直達 <a href="https://hk.trip.com/guide/transport/%E5%8F%B0%E5%8C%97%E5%8E%BB%E5%AE%9C%E8%98%AD.html" target="_blank" rel="noopener noreferrer" className="text-[var(--chapter-accent)] hover:underline">南港車站</a></p><ul className="mt-3 ml-5 list-disc space-y-2 text-white/65"><li>Mei & Emilia & ChaoMa · 南港高鐵回台中</li><li>Dave & Christina & Xixi · 南港捷運回台北 Airbnb</li><li>Xenia & David & Naomi · 南港捷運回內湖家</li></ul></>)}
       </DayArticle>
     </>
